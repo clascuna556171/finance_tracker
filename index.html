@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Finance Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/color/180/wallet--v1.png">
+    <link rel="icon" type="image/png" href="https://img.icons8.com/color/192/wallet--v1.png">
+    <meta name="theme-color" content="#448AFF">
+    
+    <style>
+        /* APP DESIGN SYSTEM */
+        :root {
+            --primary: #448AFF;
+            --bg: #F0F4F8;
+            --card: #ffffff;
+            --text: #1A237E;
+            --gray: #78909C;
+            --red: #FF5252;
+            --input-bg: #F8FBFF;
+            --border: #E3F2FD;
+        }
+
+        /* DARK MODE VARIABLES */
+        body.dark-mode {
+            --bg: #121212;
+            --card: #1E1E1E;
+            --text: #E0E0E0;
+            --gray: #B0B0B0;
+            --input-bg: #2C2C2C;
+            --border: #333333;
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text); -webkit-tap-highlight-color: transparent; padding-bottom: 90px; transition: background 0.3s; }
+        .container { padding: 20px; }
+        
+        /* CARDS */
+        .card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0, 0.05); margin-bottom: 15px; transition: background 0.3s; }
+        .card.blue { background: linear-gradient(135deg, #448AFF, #82B1FF); color: white; box-shadow: 0 8px 20px rgba(68, 138, 255, 0.3); }
+
+        /* TYPOGRAPHY */
+        h1 { margin: 0 0 5px 0; font-size: 24px; }
+        .subtitle { font-size: 14px; color: var(--gray); margin-bottom: 20px; display: block; }
+        .label { font-size: 13px; opacity: 0.9; margin-bottom: 5px; display: block; }
+        .value { font-size: 26px; font-weight: 700; margin-bottom: 5px; display: block;}
+        .white-text { color: white; }
+
+        /* PROGRESS BAR */
+        .progress-bg { background: rgba(255,255,255,0.3); height: 8px; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { background: white; height: 100%; width: 0%; transition: width 0.5s; }
+
+        /* INPUTS & BUTTONS */
+        input, select, textarea { width: 100%; padding: 15px; margin-bottom: 12px; border: 2px solid var(--border); border-radius: 15px; font-size: 16px; box-sizing: border-box; background: var(--input-bg); color: var(--text); outline: none; transition: 0.3s; font-family: inherit; }
+        button { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 15px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        
+        /* SMALL ACTION BUTTONS */
+        .btn-icon { background: rgba(255,255,255,0.2); border: none; color: white; width: 32px; height: 32px; border-radius: 8px; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin-left: 5px; }
+        .btn-delete { background: #FFEBEE; color: #D32F2F; padding: 8px; border-radius: 8px; font-size: 12px; width: auto; }
+        
+        /* DARK MODE TOGGLE */
+        .theme-toggle { position: absolute; top: 20px; right: 20px; background: var(--card); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; font-size: 20px; }
+
+        .row { display: flex; gap: 10px; }
+
+        /* NAV */
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 12px 0; border-top-left-radius: 20px; border-top-right-radius: 20px; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 100; transition: background 0.3s; }
+        .nav-item { text-align: center; color: var(--gray); font-size: 10px; background: none; border: none; padding: 5px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 22px; display: block; margin-bottom: 2px; }
+
+        /* TABS */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* NOTES */
+        #txtNotes { height: 300px; resize: none; line-height: 1.5; }
+
+        /* LIST */
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); }
+        .cat-badge { padding: 5px 10px; border-radius: 8px; font-size: 14px; font-weight: bold; background: var(--border); color: var(--primary); margin-right: 10px; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--gray); }
+        .signature { text-align: center; margin-top: 30px; font-size: 12px; color: var(--gray); opacity: 0.6; filter: blur(0.4px); font-style: italic; }
+        .backup-area { margin-top: 30px; padding: 20px; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+    <div class="theme-toggle" onclick="toggleTheme()">🌓</div>
+
+    <div id="tab-home" class="tab-content active container">
+        <h1>Hello, User! 👋</h1>
+        <span class="subtitle">This Week's Spending</span>
+        
+        <div class="card blue">
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+                <div>
+                    <span class="label white-text">Weekly Budget</span>
+                    <span id="lblBudget" class="label white-text" style="font-weight:bold; font-size: 18px;">₱2,000</span>
+                </div>
+                <div>
+                    <button class="btn-icon" onclick="addToBudget()">+</button>
+                    <button class="btn-icon" onclick="editBudget()">✎</button>
+                    <button class="btn-icon" onclick="resetWeek()">🔄</button>
+                </div>
+            </div>
+            <div class="progress-bg"><div id="progressBar" class="progress-fill"></div></div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px;"><span id="lblPercent" class="label white-text">100% Left</span><span id="lblRemaining" class="label white-text">₱2,000 left</span></div>
+        </div>
+
+        <div class="row">
+            <div class="card" style="flex:1;"><span class="label">Spent This Week</span><span id="lblSpent" class="value" style="color:var(--red)">₱0</span></div>
+            <div class="card" style="flex:1;"><span class="label">Transactions</span><span id="lblCount" class="value">0</span></div>
+        </div>
+
+        <div class="card">
+            <h2>Add Expense</h2>
+            <input type="number" id="txtAmount" placeholder="Amount (₱)" inputmode="decimal">
+            <select id="txtCategory">
+                <option value="Food">Food 🍔</option>
+                <option value="Transport">Transport 🚗</option>
+                <option value="Shopping">Shopping 🛍️</option>
+                <option value="Date">Date ❤️</option>
+                <option value="Bills">Bills 💡</option>
+                <option value="Other">Other 📝</option>
+            </select>
+            <button onclick="addExpense()">Save Expense</button>
+        </div>
+
+        <div class="backup-area">
+            <h2 style="font-size:16px;">Data Safe 🔒</h2>
+            <div class="row">
+                <button class="btn-outline" onclick="downloadBackup()">Backup</button>
+                <button class="btn-outline" onclick="restoreBackup()">Restore</button>
+            </div>
+            <input type="file" id="fileInput" style="display:none;" onchange="handleFileLoad(this)">
+        </div>
+        <div class="signature">Created by: Christian Lascuña</div>
+    </div>
+
+    <div id="tab-savings" class="tab-content container">
+        <h1>My Savings 🍯</h1>
+        <span class="subtitle">Building your future.</span>
+        <div class="card" style="text-align:center; padding:40px 20px;">
+            <div style="font-size:60px; margin-bottom:10px;">💰</div>
+            <span class="label">Current Balance</span><span id="lblSavings" class="value" style="font-size:40px; color:var(--primary);">₱0</span>
+        </div>
+        <div class="card">
+            <h2>Manage Balance</h2>
+            <input type="number" id="txtSavings" placeholder="Amount (₱)" inputmode="decimal">
+            <div class="row"><button class="btn-outline" onclick="updateSavings(false)">Withdraw</button><button onclick="updateSavings(true)">Deposit</button></div>
+        </div>
+        <div class="signature">Created by: Christian Lascuña</div>
+    </div>
+
+    <div id="tab-notes" class="tab-content container">
+        <h1>Notes 📝</h1>
+        <span class="subtitle">Lists, reminders, ideas.</span>
+        <div class="card">
+            <textarea id="txtNotes" placeholder="Type anything here... it saves automatically!" oninput="saveNotes()"></textarea>
+        </div>
+        <div class="signature">Created by: Christian Lascuña</div>
+    </div>
+
+    <div id="tab-calendar" class="tab-content container">
+        <h1>History 📅</h1>
+        <span class="subtitle">Check your past spending.</span>
+        <div class="card">
+            <span class="label">Pick a Date</span>
+            <input type="date" id="datePicker" onchange="renderCalendar()">
+            <div style="margin-top:10px; font-weight:bold; text-align:right; color:var(--primary);" id="dayTotal">Total: ₱0</div>
+        </div>
+        <div class="card" style="padding:0; overflow:hidden;"><div id="historyList"></div></div>
+        <div class="signature">Created by: Christian Lascuña</div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-item active" onclick="switchTab('home')" id="nav-home"><span class="nav-icon">🏠</span> Home</button>
+        <button class="nav-item" onclick="switchTab('savings')" id="nav-savings"><span class="nav-icon">💰</span> Savings</button>
+        <button class="nav-item" onclick="switchTab('notes')" id="nav-notes"><span class="nav-icon">📝</span> Notes</button>
+        <button class="nav-item" onclick="switchTab('calendar')" id="nav-calendar"><span class="nav-icon">📅</span> History</button>
+    </div>
+
+    <script>
+        // === APP LOGIC ===
+        // SAFE LOAD: If old data exists, keep it. If new fields are missing, add them safely.
+        let data = JSON.parse(localStorage.getItem('financeData')) || { budget: 2000, savings: 0, expenses: [] };
+        
+        // MIGRATION: Fix missing fields for old users
+        if (typeof data.notes === 'undefined') data.notes = "";
+        if (typeof data.darkMode === 'undefined') data.darkMode = false;
+
+        // === DATE HELPERS ===
+        function getLocalDateString() { const now = new Date(); const year = now.getFullYear(); const month = String(now.getMonth() + 1).padStart(2, '0'); const day = String(now.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; }
+        
+        // HELPER: Get Monday of current week
+        function getMonday(d) {
+            d = new Date(d);
+            let day = d.getDay(),
+                diff = d.getDate() - day + (day == 0 ? -6 : 1); // adjust when day is sunday
+            let monday = new Date(d.setDate(diff));
+            monday.setHours(0,0,0,0);
+            return monday;
+        }
+
+        // INITIALIZE
+        document.getElementById('datePicker').value = getLocalDateString();
+        document.getElementById('txtNotes').value = data.notes; // Load notes
+        if (data.darkMode) document.body.classList.add('dark-mode'); // Load theme
+        refreshUI();
+
+        // === CORE FUNCTIONS ===
+        function saveData() { localStorage.setItem('financeData', JSON.stringify(data)); refreshUI(); }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.getElementById('nav-' + tabName).classList.add('active');
+            if(tabName === 'calendar') renderCalendar();
+        }
+
+        function refreshUI() {
+            // WEEKLY LOGIC: Filter expenses to only show THIS WEEK'S spending on the dashboard
+            let monday = getMonday(new Date());
+            let weeklyExpenses = data.expenses.filter(e => new Date(e.date) >= monday);
+            let totalSpent = weeklyExpenses.reduce((sum, item) => sum + item.amount, 0);
+
+            document.getElementById('lblSpent').innerText = "₱" + totalSpent.toLocaleString();
+            document.getElementById('lblCount').innerText = weeklyExpenses.length;
+            document.getElementById('lblSavings').innerText = "₱" + data.savings.toLocaleString();
+            document.getElementById('lblBudget').innerText = "₱" + data.budget.toLocaleString();
+
+            // FIXED: Negative Value Logic
+            let remain = data.budget - totalSpent;
+            if (remain < 0) {
+                document.getElementById('lblRemaining').innerText = "Over by ₱" + Math.abs(remain).toLocaleString();
+                document.getElementById('lblRemaining').style.color = "#FF5252"; // Turn text red
+            } else {
+                document.getElementById('lblRemaining').innerText = "₱" + remain.toLocaleString() + " left";
+                document.getElementById('lblRemaining').style.color = "white";
+            }
+
+            let percent = 0;
+            if (data.budget > 0) percent = Math.min((totalSpent / data.budget) * 100, 100);
+            document.getElementById('progressBar').style.width = percent + "%";
+            document.getElementById('lblPercent').innerText = Math.round(100 - percent) + "%";
+            document.getElementById('progressBar').style.backgroundColor = percent > 90 ? "#FF5252" : "white";
+        }
+
+        // === BUDGET & EXPENSES ===
+        function editBudget() { 
+            let newBudget = prompt("Set NEW Weekly Budget amount:", data.budget); 
+            if (newBudget) { data.budget = parseFloat(newBudget); saveData(); } 
+        }
+
+        function addToBudget() {
+            let add = prompt("How much extra to ADD to the budget?");
+            if (add) { 
+                data.budget += parseFloat(add); 
+                saveData(); 
+                alert("Budget Increased! 📈");
+            }
+        }
+
+        // NEW: RESET WEEK FUNCTION
+        function resetWeek() {
+            let defaultBudget = 2000;
+            if(confirm("Start a fresh week? This will reset your budget to ₱" + defaultBudget.toLocaleString())) {
+                data.budget = defaultBudget;
+                saveData();
+                alert("Week Reset! Budget is back to ₱" + defaultBudget.toLocaleString() + " ✅");
+            }
+        }
+
+        function addExpense() {
+            let amt = parseFloat(document.getElementById('txtAmount').value);
+            let cat = document.getElementById('txtCategory').value;
+            if (!amt) return alert("Enter amount!");
+            data.expenses.push({ amount: amt, category: cat, date: getLocalDateString(), id: Date.now() });
+            saveData();
+            document.getElementById('txtAmount').value = "";
+            alert("Saved! 💸");
+        }
+
+        function updateSavings(isDeposit) {
+            let amt = parseFloat(document.getElementById('txtSavings').value);
+            if (!amt) return alert("Enter amount!");
+            if (isDeposit) { data.savings += amt; alert("Deposited! 🍯"); }
+            else { if (data.savings < amt) return alert("Not enough!"); data.savings -= amt; alert("Withdrawn! 💸"); }
+            saveData();
+            document.getElementById('txtSavings').value = "";
+        }
+
+        // === NOTES ===
+        function saveNotes() {
+            data.notes = document.getElementById('txtNotes').value;
+            localStorage.setItem('financeData', JSON.stringify(data)); // Silent save
+        }
+
+        // === THEME ===
+        function toggleTheme() {
+            data.darkMode = !data.darkMode;
+            document.body.classList.toggle('dark-mode');
+            saveData();
+        }
+
+        // === CALENDAR & HISTORY ===
+        function getCategoryIcon(cat) { if(cat.includes("Food")) return "🍔"; if(cat.includes("Transport")) return "🚗"; if(cat.includes("Shopping")) return "🛍️"; if(cat.includes("Date")) return "❤️"; if(cat.includes("Bills")) return "💡"; return "📝"; }
+
+        function renderCalendar() {
+            let selectedDate = document.getElementById('datePicker').value;
+            let list = document.getElementById('historyList');
+            list.innerHTML = "";
+            let dayExpenses = data.expenses.filter(e => e.date === selectedDate);
+            let total = dayExpenses.reduce((sum, e) => sum + e.amount, 0);
+            document.getElementById('dayTotal').innerText = "Total: ₱" + total.toLocaleString();
+
+            if (dayExpenses.length === 0) { list.innerHTML = `<div class="empty-state">📂 No expenses</div>`; return; }
+
+            dayExpenses.forEach(item => {
+                let div = document.createElement('div');
+                div.className = "list-item";
+                div.innerHTML = `<div><span class="cat-badge">${getCategoryIcon(item.category)} ${item.category}</span></div><div style="display:flex; align-items:center; gap:10px;"><span style="font-weight:bold;">-₱${item.amount.toLocaleString()}</span><button class="btn-delete" onclick="deleteExpense(${item.id})">🗑️</button></div>`;
+                list.appendChild(div);
+            });
+        }
+
+        function deleteExpense(id) { if(confirm("Delete this?")) { data.expenses = data.expenses.filter(e => e.id !== id); saveData(); renderCalendar(); } }
+        
+        // === BACKUP ===
+        function downloadBackup() {
+            let linkElement = document.createElement('a');
+            linkElement.setAttribute('href', 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data)));
+            linkElement.setAttribute('download', 'HerSavings_Backup.json');
+            linkElement.click();
+        }
+        function restoreBackup() { document.getElementById('fileInput').click(); }
+        function handleFileLoad(input) {
+            let reader = new FileReader();
+            reader.onload = function(e) { 
+                try { 
+                    let loaded = JSON.parse(e.target.result);
+                    data = loaded;
+                    // Re-run migration just in case
+                    if (typeof data.notes === 'undefined') data.notes = "";
+                    if (typeof data.darkMode === 'undefined') data.darkMode = false;
+                    saveData(); 
+                    alert("Restored! ✅"); 
+                } catch(err) { alert("Error ❌"); } 
+            };
+            reader.readAsText(input.files[0]);
+        }
+
+        // === SERVICE WORKER (OFFLINE) ===
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(reg => console.log('SW Registered')).catch(err => console.log('SW Failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
