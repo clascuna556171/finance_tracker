@@ -7,7 +7,8 @@
 
 Unlike standard websites, this **Progressive Web App (PWA)** uses an advanced **Service Worker** to cache all assets immediately upon the first load. This means you can track your expenses, manage your budget, and check your savings in "dead zones," on airplanes, or without a data plan. **Your data lives on your device, not in the cloud.**
 
-🔗 **[Click Here to Try the Live Demo]([https://finance-demo.netlify.app](https://finance-tracker-by-cldev.netlify.app/))** 
+🔗 **[Click Here to Try the Live Demo](https://finance-tracker-by-cldev.netlify.app/)**
+
 
 ---
 
